@@ -4,7 +4,7 @@ import math
 class Scalar:
     def __init__(self, data, _children=()):
         self.data = data
-        self._prev = _children
+        self._prev = set(_children)
         self.grad = 0.0
         self._backward = lambda: None
 
@@ -16,8 +16,8 @@ class Scalar:
         out = Scalar(self.data + other.data, (self, other))
 
         def _backward():
-            self.grad += 1.0 * out.grad
-            other.grad += 1.0 * out.grad
+            self.grad += 1 * out.grad
+            other.grad += 1 * out.grad
 
         out._backward = _backward
         return out
@@ -43,23 +43,26 @@ class Scalar:
         out._backward = _backward
         return out
 
+    def __neg__(self):
+        return self * -1
+
+    def __sub__(self, other):
+        return self + (-other)
+
+    def __truediv__(self, other):
+        return self * other**-1
+
     def exp(self):
         out = Scalar(math.exp(self.data), (self,))
 
         def _backward():
-            self.grad += math.exp(self.data) * out.grad
+            self.grad += out.data * out.grad
 
         out._backward = _backward
         return out
 
     def tanh(self):
-        e = math.exp(2 * self.data)
-        out = Scalar((e - 1) / (e + 1), (self,))
-
-        def _backward():
-            self.grad += (1 - out.data**2) * out.grad
-
-        out._backward = _backward
+        out = ((2*self).exp() - 1)/((2*self).exp() + 1)
         return out
 
     def backward(self):
@@ -73,26 +76,20 @@ class Scalar:
                     build_topo(child)
                 topo.append(v)
 
+        self.grad = 1.0
         build_topo(self)
 
-        self.grad = 1.0
         for node in reversed(topo):
             node._backward()
 
     def __radd__(self, other):
-        return self.__add__(other)
+        return self + other
 
     def __rmul__(self, other):
-        return self.__mul__(other)
-
-    def __sub__(self, other):
-        return self + (-1 * other)
+        return self * other
 
     def __rsub__(self, other):
-        return other + (-1 * self)
-
-    def __truediv__(self, other):
-        return self * other**-1
+        return other + (-self)
 
     def __rtruediv__(self, other):
         return other * self**-1
