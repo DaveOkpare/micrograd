@@ -62,7 +62,7 @@ class Scalar:
         return out
 
     def tanh(self):
-        out = ((2*self).exp() - 1)/((2*self).exp() + 1)
+        out = ((2 * self).exp() - 1) / ((2 * self).exp() + 1)
         return out
 
     def backward(self):
@@ -93,3 +93,29 @@ class Scalar:
 
     def __rtruediv__(self, other):
         return other * self**-1
+
+
+if __name__ == "__main__":
+    # inputs x1,x2
+    x1 = Scalar(2.0)
+    x2 = Scalar(0.0)
+    # weights w1,w2
+    w1 = Scalar(-3.0)
+    w2 = Scalar(1.0)
+    # bias of the neuron
+    b = Scalar(6.8813735870195432)
+    # x1*w1 + x2*w2 + b
+    x1w1 = x1 * w1
+    x2w2 = x2 * w2
+    x1w1x2w2 = x1w1 + x2w2
+    n = x1w1x2w2 + b
+    o = n.tanh()
+
+    print(o)
+    o.backward()
+
+    print("---")
+    print("x2", x2.grad)
+    print("w2", w2.grad)
+    print("x1", x1.grad)
+    print("w1", w1.grad)
